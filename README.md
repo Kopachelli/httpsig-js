@@ -1,5 +1,7 @@
 # httpsig
 
+[![npm](https://img.shields.io/npm/v/httpsig-js)](https://www.npmjs.com/package/httpsig-js) [![minzip](https://img.shields.io/bundlephobia/minzip/httpsig-js)](https://bundlephobia.com/package/httpsig-js) [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://www.npmjs.com/package/httpsig-js?activeTab=dependencies)
+
 HTTP Message Signatures ([RFC 9421](https://www.rfc-editor.org/rfc/rfc9421)) — sign and verify `fetch` Requests with WebCrypto. Zero dependencies.
 
 This is the authentication primitive the **MCP authorization spec** and the emerging agent-to-agent HTTP auth drafts are standardizing on. If your agents call each other's APIs, this is how they prove who's asking.
@@ -68,3 +70,10 @@ verify(request, { publicKey, skewSec?, now? })
 ```sh
 npm install httpsig-js
 ```
+
+## Related packages
+
+- [x402-receipt](https://github.com/Kopachelli/x402-receipt) — x402 payment verification
+- [effect-ledger](https://github.com/Kopachelli/effect-ledger) — exactly-once execution
+
+All by the same author; zero dependencies, MIT.
