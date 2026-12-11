@@ -42,11 +42,12 @@ httpsig is *not* the right tool.
 - **Header components**: any header, lowercased, repeated fields combined per RFC
 - **`content-digest`**: auto-computed on sign when covered; **re-verified against the actual body on verify** — a tampered body with a stale digest fails
 - **Signature params**: `created`, `expires`, `nonce`, `alg`, `keyid`, `tag` with clock-skew checks
+- **Anti-replay `maxAgeSec`**: verifier option bounding signature age even when the signer didn't set `expires` — without it a captured signature is replayable forever
 - **Algorithms**: `ecdsa-p256-sha256` (ES256) and `ed25519` via WebCrypto — Node ≥ 20, browsers, Workers
 
 ## Honest limits
 
-- Single-message signatures only — no replay caches. If you accept signatures across requests, add your own nonce/replay store (the `nonce` param is there for it).
+- Single-message signatures only — no replay caches. If you accept signatures across requests, use `maxAgeSec` to bound signature age, and add your own nonce/replay store for strict once-only semantics (the `nonce` param is there for it).
 - `@status` (response signing) is parsed but response-side signing isn't implemented yet.
 - Multiple signature labels are all verified; `ok:true` requires every label to pass.
 

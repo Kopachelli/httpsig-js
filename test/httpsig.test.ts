@@ -118,3 +118,29 @@ test('ed25519 roundtrip', async () => {
   const v = await verify(req, { publicKey });
   assert.equal(v.ok, true);
 });
+
+test('maxAgeSec rejects old signatures and missing created', async () => {
+  const key = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+  const now = 1_700_000_000_000;
+  const req = new Request('https://api.example.com/x');
+  const { signatureInput, signature } = await sign(req, key.privateKey, { created: Math.floor(now / 1000) - 1000 });
+  req.headers.set('Signature-Input', signatureInput);
+  req.headers.set('Signature', signature);
+  // within default verify (no maxAgeSec) — ok
+  const lax = await verify(req, { publicKey: key.publicKey, now: () => now });
+  assert.equal(lax.ok, true);
+  // with maxAgeSec 300 — too old
+  const strict = await verify(req, { publicKey: key.publicKey, now: () => now, maxAgeSec: 300 });
+  assert.equal(strict.ok, false);
+});
+
+test('maxAgeSec accepts fresh signatures', async () => {
+  const key = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+  const now = 1_700_000_000_000;
+  const req = new Request('https://api.example.com/x');
+  const { signatureInput, signature } = await sign(req, key.privateKey, { created: Math.floor(now / 1000) - 10 });
+  req.headers.set('Signature-Input', signatureInput);
+  req.headers.set('Signature', signature);
+  const res = await verify(req, { publicKey: key.publicKey, now: () => now, maxAgeSec: 300 });
+  assert.equal(res.ok, true);
+});

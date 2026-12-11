@@ -86,6 +86,18 @@ export async function verify(request: Request, options: VerifyOptions): Promise<
       if (!Number.isFinite(expires)) return { ok: false, label, reason: 'bad expires param' };
       if (expires < nowSec - skew) return { ok: false, label, reason: 'signature expired' };
     }
+    // Anti-replay maximum age. Without expires, an unbounded signature is a
+    // replayable credential forever — a verifier that sets maxAgeSec requires
+    // created and rejects anything older.
+    if (options.maxAgeSec !== undefined) {
+      if (params.created === undefined) {
+        return { ok: false, label, reason: 'maxAgeSec set but signature has no created param' };
+      }
+      const createdN = Number(params.created);
+      if (Number.isFinite(createdN) && nowSec - createdN > options.maxAgeSec) {
+        return { ok: false, label, reason: 'signature older than maxAgeSec' };
+      }
+    }
 
     // Rebuild the signing string using the params EXACTLY as received.
     const base = await buildBase(request, components, member.params, body);

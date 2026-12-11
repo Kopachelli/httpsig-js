@@ -36,6 +36,12 @@ export interface VerifyOptions {
   skewSec?: number;
   /** Injectable clock, epoch ms. Default Date.now. */
   now?: () => number;
+  /**
+   * Anti-replay maximum signature age in seconds. When set, signatures must
+   * carry `created` and are rejected when older. Without this (and without
+   * expires) a captured signature is a replayable credential indefinitely.
+   */
+  maxAgeSec?: number;
 }
 
 export type VerifyResult =
