@@ -59,11 +59,17 @@ httpsig is *not* the right tool.
 sign(request, privateKey, { components?, label?, keyid?, alg?, created?, expires?, nonce?, tag? })
   → { signatureInput, signature, signingString }
 
-verify(request, { publicKey, skewSec?, now? })
+verify(request, { publicKey, skewSec?, maxAgeSec?, now? })
   → { ok:true, label, keyid, params } | { ok:false, label?, reason }
 ```
 
 `publicKey` accepts a `CryptoKey`, `JsonWebKey`, raw bytes, or `{ key, alg }`.
+
+Verify options:
+
+- `skewSec` — clock-skew tolerance for `created`/`expires` checks (default 60s).
+- `maxAgeSec` — maximum acceptable signature age, measured from `created`. **Strongly recommended** whenever you accept signatures across requests: a captured signature whose signer omitted `expires` is otherwise replayable forever. When set, verification fails if the signature is older than `maxAgeSec` seconds or has no `created` parameter.
+- `now` — override the current time (testing).
 
 ## Install
 
